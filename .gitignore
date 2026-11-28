@@ -18,3 +18,5 @@ client/build
 dist/
 sever/uploads/
 .DS_Store
+
+*.zip
