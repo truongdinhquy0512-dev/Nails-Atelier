@@ -13,8 +13,6 @@ type AccountOrder = { id: number; orderCode: string; status: string; totalAmount
 
 export const AccountPage: React.FC = () => {
   const { user, customRequests, respond, supplement, designError } = useCustomDesign();
-  const [moMode,setMoMode]=useState<"demo"|"sandbox"|"off">("off");
-  useEffect(()=>{const ctrl=new AbortController();void orderApi.momoConfig(ctrl.signal).then(x=>{if(!ctrl.signal.aborted)setMoMode(x.enabled?x.mode:"off")}).catch(()=>{});return ()=>ctrl.abort()},[]);
   const [history, setHistory] = useState<AccountOrder[]>([]);
   const [error, setError] = useState("");
   const [check, setCheck] = useState<{ id: number; message: string } | null>(null);
@@ -150,7 +148,7 @@ export const AccountPage: React.FC = () => {
                 </div>
                 {ord.paymentMethod === "MOMO" && check?.id === ord.id &&
                   <p role="status">{check.message}</p>}
-                {ord.paymentMethod === "MOMO" && ((moMode==="demo" && ord.orderNumber.startsWith("D-")) || (moMode==="sandbox" && ord.orderNumber.startsWith("S-"))) && ord.orderStatus === "PENDING" &&
+                {ord.paymentMethod === "MOMO" && ord.orderStatus === "PENDING" &&
                   ["PENDING", "FAILED"].includes(ord.paymentStatus ?? "") && (
                   <div className="flex flex-wrap gap-2">
                     <button type="button" disabled={busy} className="border rounded px-2 py-1"
@@ -164,7 +162,7 @@ export const AccountPage: React.FC = () => {
                         setCheck(null);
                         try { await orderApi.openMomo(ord.id); }
                         catch (err) { await load(); throw err; }
-                      })}>{ord.paymentStatus === "FAILED" ? "Thanh toán lại MoMo" : (moMode==="demo"?"Mở QR mô phỏng":"Mở MoMo Sandbox")}</button>
+                      })}>{ord.paymentStatus === "FAILED" ? "Thanh toán lại MoMo" : "Mở MoMo Sandbox"}</button>
                   </div>
                 )}
                 {ord.paymentMethod === "BANK_TRANSFER" && ord.orderStatus === "PENDING" &&
@@ -182,7 +180,7 @@ export const AccountPage: React.FC = () => {
 
                 <div className="pt-2 border-t border-[#342A2A]/10 flex items-center justify-between text-xs">
                   <span className="text-[#342A2A]/70">
-                    Phương thức: {ord.paymentMethod==="MOMO"?(ord.orderNumber.startsWith("D-")?"MoMo · Mô phỏng":ord.orderNumber.startsWith("S-")?"MoMo Sandbox":"MoMo · Đơn cũ"):ord.paymentMethod}
+                    Phương thức: {ord.paymentMethod}
                   </span>
                   <span className="text-sm font-bold text-[#B98C68]">
                     Tổng: {formatVnd(ord.totalAmount)}
